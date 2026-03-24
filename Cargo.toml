@@ -1,0 +1,23 @@
+[package]
+name = "aws-sdk-s3-putobject-repro"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal reproducer for aws-sdk-s3 PutObject stall with ByteStream::from_path"
+license = "MIT"
+publish = false
+
+[dependencies]
+# Pin aws-sdk-s3 to a BROKEN version (0.63.x checksums) by default.
+# Change to "=1.122.0" (or any >= 1.122.0) to see the fix.
+#
+# Bisection boundary:
+#   <= 1.121.0  →  aws-smithy-checksums 0.63.x  →  BROKEN (from_path hangs)
+#   >= 1.122.0  →  aws-smithy-checksums 0.64.x  →  FIXED
+#
+# The transitive fix landed via smithy-rs PR #4484 (http 1.x merge),
+# released as aws-sdk-s3 1.122.0 on 2026-02-03.
+aws-sdk-s3 = "=1.119.0"
+aws-config = "1"
+
+tokio = { version = "1", features = ["full"] }
+tempfile = "3"
